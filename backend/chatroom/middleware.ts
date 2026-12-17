@@ -56,7 +56,7 @@ const isValidChatRoom = async (
 ) => {
   const days = req.body.days as string;
   if (
-    Number(days) === NaN ||
+    Number.isNaN(Number(days)) ||
     Number(days) < 0 ||
     Number(days) !== parseInt(days)
   ) {
@@ -68,7 +68,7 @@ const isValidChatRoom = async (
 
   const hours = req.body.hours as string;
   if (
-    Number(hours) === NaN ||
+    Number.isNaN(Number(hours)) ||
     Number(hours) < 0 ||
     Number(hours) !== parseInt(hours)
   ) {

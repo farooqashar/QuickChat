@@ -2,7 +2,7 @@
 
 ## Setup
 
-1. Add .env file to the root of the `backend/` folder and define MONGO_SRV
+1. Add .env file to the root of the `backend/` folder and define MONGO_SRV (and optionally SESSION_SECRET; a random one is generated per process if unset)
 2. Run npm install
 
 ## Running localy
