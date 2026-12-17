@@ -82,7 +82,7 @@ const storage: multer.StorageEngine = {
   },
 };
 
-const upload = multer({ storage });
+const upload = multer({ storage, defParamCharset: "utf8" } as multer.Options);
 
 // Initalize an express app
 const app = express();
