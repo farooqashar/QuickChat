@@ -9,16 +9,19 @@
     "heroku-postbuild": "vue-cli-service build",
     "start": "node server.js"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "autoprefixer": "^10",
     "core-js": "^3.8.3",
     "daisyui": "^2.42.1",
-    "express": "^4.18.2",
-    "postcss": "^8",
-    "serve-static": "^1.15.0",
-    "socket.io-client": "^4.5.4",
+    "express": "^4.22.3",
+    "postcss": "^8.5.35",
+    "serve-static": "^2.2.1",
+    "socket.io-client": "^4.8.4",
     "tailwindcss": "^3",
-    "uuid": "^9.0.0",
+    "uuid": "^11.1.1",
     "vue": "^2.6.14",
     "vue-router": "^3.5.1",
     "vuex": "^3.6.2"
@@ -26,12 +29,12 @@
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^5.4.0",
     "@typescript-eslint/parser": "^5.4.0",
-    "@vue/cli-plugin-babel": "~5.0.0",
-    "@vue/cli-plugin-eslint": "~5.0.0",
-    "@vue/cli-plugin-router": "~5.0.0",
-    "@vue/cli-plugin-typescript": "~5.0.0",
-    "@vue/cli-plugin-vuex": "~5.0.0",
-    "@vue/cli-service": "~5.0.0",
+    "@vue/cli-plugin-babel": "~5.0.9",
+    "@vue/cli-plugin-eslint": "~5.0.9",
+    "@vue/cli-plugin-router": "~5.0.9",
+    "@vue/cli-plugin-typescript": "~5.0.9",
+    "@vue/cli-plugin-vuex": "~5.0.9",
+    "@vue/cli-service": "~5.0.9",
     "@vue/eslint-config-typescript": "^9.1.0",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.3.0",
@@ -41,5 +44,21 @@
     "typescript": "~4.5.5",
     "vue-cli-plugin-tailwind": "~3.0.0",
     "vue-template-compiler": "^2.6.14"
+  },
+  "overrides": {
+    "@vue/component-compiler-utils": {
+      "postcss": "$postcss"
+    },
+    "yorkie": {
+      "execa": {
+        "cross-spawn": "^6.0.6"
+      }
+    },
+    "serialize-javascript": "^7.1.5",
+    "webpack-dev-server": "^5.2.7",
+    "sockjs": {
+      "uuid": "^11.1.1"
+    },
+    "websocket-driver": "^0.8.3"
   }
 }

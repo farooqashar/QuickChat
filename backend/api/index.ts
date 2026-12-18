@@ -6,6 +6,7 @@ import session from "express-session";
 import path from "path";
 import logger from "morgan";
 import http from "http";
+import crypto from "crypto";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { chatRoomRouter } from "../chatroom/router";
@@ -14,7 +15,6 @@ import { Server } from "socket.io";
 import ChatRoomCollection from "../chatroom/collection";
 import GroupVibeCollection from "../group_vibe/collection";
 import multer from "multer";
-import { GridFsStorage } from "multer-gridfs-storage";
 import * as chatRoomValidator from "../chatroom/middleware";
 
 const cors = require("cors");
@@ -28,7 +28,7 @@ if (!mongoConnectionUrl) {
   throw new Error("Please add the MongoDB connection SRV as 'MONGO_SRV'");
 }
 
-let bucket: any;
+let bucket: mongoose.mongo.GridFSBucket;
 
 mongoose
   .connect(mongoConnectionUrl)
@@ -47,21 +47,42 @@ mongoose.connection.on("error", (err) => {
   console.error(err);
 });
 
-const storage = new GridFsStorage({
-  url: mongoConnectionUrl,
-  file: (req, file) => {
-    return new Promise((resolve, reject) => {
-      const filename = file.originalname;
-      const fileInfo = {
-        filename: filename,
-        bucketName: "newBucket",
-      };
-      resolve(fileInfo);
-    });
-  },
-});
+// Stream uploaded files straight into the GridFS bucket
+const storage: multer.StorageEngine = {
+  _handleFile(req, file, cb) {
+    if (!bucket) {
+      cb(new Error("Database connection not ready"));
+      return;
+    }
 
-const upload = multer({ storage });
+    const uploadStream = bucket.openUploadStream(file.originalname);
+    file.stream
+      .pipe(uploadStream)
+      .on("error", cb)
+      .on("finish", () => {
+        cb(null, {
+          id: uploadStream.id,
+          filename: file.originalname,
+          bucketName: "newBucket",
+          size: uploadStream.length,
+        } as Partial<Express.Multer.File>);
+      });
+  },
+  _removeFile(
+    req,
+    file: Express.Multer.File & { id?: mongoose.Types.ObjectId },
+    cb
+  ) {
+    bucket.delete(file.id).then(
+      () => {
+        cb(null);
+      },
+      cb
+    );
+  },
+};
+
+const upload = multer({ storage, defParamCharset: "utf8" } as multer.Options);
 
 // Initalize an express app
 const app = express();
@@ -92,7 +113,8 @@ app.use(express.urlencoded({ extended: false }));
 // Initialize cookie session
 app.use(
   session({
-    secret: "61040",
+    secret:
+      process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"),
     resave: true,
     saveUninitialized: false,
   })
